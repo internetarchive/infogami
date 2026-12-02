@@ -437,7 +437,7 @@ class DBSiteStore(common.SiteStore):
         t = self.db.transaction()
         if config.query_timeout:
             self.db.query(
-                "SELECT set_config('statement_timeout', $query_timeout, false)",
+                "SELECT set_config('statement_timeout', $query_timeout, true)",
                 dict(query_timeout=config.query_timeout),
             )
 
@@ -561,7 +561,7 @@ class DBSiteStore(common.SiteStore):
         t = self.db.transaction()
         if config.query_timeout:
             self.db.query(
-                "SELECT set_config('statement_timeout', $query_timeout, false)",
+                "SELECT set_config('statement_timeout', $query_timeout, true)",
                 dict(query_timeout=config.query_timeout),
             )
 
