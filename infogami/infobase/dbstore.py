@@ -482,8 +482,12 @@ class DBSiteStore(common.SiteStore):
         """
         engine = RecentChanges(self.db)
 
-        limit = query.pop("limit", 1000)
-        offset = query.pop("offset", 0)
+        # The /recentchanges.json API passes query-string values through as strings.
+        try:
+            limit = int(query.pop("limit", None) or 1000)
+            offset = int(query.pop("offset", None) or 0)
+        except (TypeError, ValueError):
+            raise common.BadData(message="limit and offset must be integers")
 
         keys = "key", "author", "ip", "kind", "bot", "begin_date", "end_date", "data"
         kwargs = {k: query[k] for k in keys if k in query}
