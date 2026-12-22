@@ -47,7 +47,10 @@ def get_i18n_page(page):
         key = '/index'
 
     def get(lang):
-        return lang and get_version(key + '.' + lang)
+        i18n_page = lang and get_version(key + '.' + lang)
+        # A deleted translation counts as missing, so the English page is used instead.
+        if i18n_page and i18n_page.type.key != '/type/delete':
+            return i18n_page
 
     return get(web.ctx.lang) or get('en') or None
 
