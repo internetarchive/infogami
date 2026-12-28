@@ -135,7 +135,7 @@ class infobase_request:
 class infobase_write_request(infobase_request):
     """Infobase endpoints that modify data, so are only available over POST."""
 
-    GET = None
+    GET = None  # type: ignore[assignment]
 
 
 # Earlier read API, for backward-compatability
