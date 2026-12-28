@@ -26,5 +26,12 @@ jobs:
         with:
           # Use whatever Python Open Library's pyproject.toml requires.
           python-version-file: pyproject.toml
-      - run: pip install -r requirements_test.txt
+      - name: Install uv
+        # Keep in sync with Open Library's python_tests.yml
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          activate-environment: true
+        env:
+          UV_PYTHON_DOWNLOADS: never # build the venv from setup-python's Python
+      - run: uv sync --locked
       - run: make test-py
