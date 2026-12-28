@@ -132,6 +132,12 @@ class infobase_request:
         return out
 
 
+class infobase_write_request(infobase_request):
+    """Infobase endpoints that modify data, so are only available over POST."""
+
+    GET = None
+
+
 # Earlier read API, for backward-compatability
 add_hook("get", infobase_request)
 add_hook("things", infobase_request)
@@ -139,8 +145,8 @@ add_hook("versions", infobase_request)
 add_hook("get_many", infobase_request)
 
 # RESTful write API.
-add_hook("write", infobase_request)
-add_hook("save_many", infobase_request)
+add_hook("write", infobase_write_request)
+add_hook("save_many", infobase_write_request)
 
 
 def jsonapi(f):
