@@ -11,8 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12"]
-    runs-on: ubuntu-latest
+        # Keep in sync with Open Library's requires-python
+        python-version: ["3.14.5"]
+    # Pinned for the same reason as in openlibrary_tests.yml
+    runs-on: ubuntu-24.04
     services:
       # Label does not set the Postgres host name which will be localhost
       postgres:

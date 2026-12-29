@@ -296,6 +296,27 @@ class Test_save(DBTest):
             "data": {},
         }
 
+    def test_ip_is_stored_only_without_an_author(self):
+        db.insert("thing", key="/user/foo")
+        s = SaveImpl(db)
+
+        def saved_ip(key, author):
+            changeset = s.save(
+                [{"key": key, "type": {"key": "/type/object"}}],
+                timestamp=datetime.datetime(2010, 1, 1, 1, 1, 1),
+                comment="foo",
+                ip="1.2.3.4",
+                author=author,
+                action="save",
+            )
+            row = db.select(
+                "transaction", where="id=$id", vars={"id": changeset["id"]}
+            )[0]
+            return changeset["ip"], row.ip
+
+        assert saved_ip("/a", author=None) == ("1.2.3.4", "1.2.3.4")
+        assert saved_ip("/b", author="/user/foo") == (None, None)
+
     def test_concurrent_create_is_conflict(self, monkeypatch):
         """Creating a key that another save created after our lookup is a 409, not a 500."""
         s = SaveImpl(db)

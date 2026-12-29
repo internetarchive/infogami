@@ -51,7 +51,8 @@ class SaveImpl:
             changeset = dict(
                 kind=action,
                 author=author and {"key": author},
-                ip=ip,
+                # An edit with an author is attributed to them, so their IP isn't stored.
+                ip=None if author else ip,
                 comment=comment,
                 timestamp=timestamp.isoformat(),
                 bot=bot,
