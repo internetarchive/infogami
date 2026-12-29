@@ -104,7 +104,7 @@ class Site:
     def _log_store_action(self, name, data):
         event = web.storage(
             name=name,
-            ip=web.ctx.ip,
+            ip=web.ctx.get('ip'),
             author=None,
             data=data,
             sitename=self.sitename,

@@ -58,6 +58,15 @@ class DBTest(unittest.TestCase):
 class TestInfobase(DBTest):
     global site
 
+    def test_store_write_without_an_ip(self):
+        """Callers outside a web.py request have no web.ctx.ip."""
+        ip = web.ctx.pop("ip", None)
+        try:
+            site.store.store.put("foo", {"name": "foo"})
+        finally:
+            web.ctx.ip = ip
+        assert site.store.store.get("foo")["name"] == "foo"
+
     def test_save(self):
         # save an object and make sure revision==1
         d = site.save('/foo', {'key': '/foo', 'type': '/type/object', 'n': 1, 'p': 'q'})
@@ -110,9 +119,8 @@ class TestInfobase(DBTest):
             {'key': '/foo', 'revision': 3, 'comment': 'test 4'}
         ]
 
-        assert versions({'ip': '1.2.3.4'}) == [
-            {'key': '/foo', 'revision': 3, 'comment': 'test 4'}
-        ]
+        # The IP isn't stored for an edit with an author.
+        assert versions({'ip': '1.2.3.4'}) == []
 
         # should return empty result for bad queries
         assert versions({'bad': 1}) == []
@@ -142,9 +150,8 @@ class TestInfobase(DBTest):
         def f(q):
             return [v['key'] for v in site.versions(q)]
 
-        assert f({'ip': '1.2.3.4'}) == ['/b', '/a']
         assert f({'ip': '1.2.3.4', 'bot': False}) == ['/a']
-        assert f({'ip': '1.2.3.4', 'bot': True}) == ['/b']
+        assert f({'author': '/user/TestBot', 'bot': True}) == ['/b']
 
     def test_property_cache(self):
         # Make sure a failed save_many query doesn't pollute property cache
